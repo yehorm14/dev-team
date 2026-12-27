@@ -49,11 +49,12 @@ sequenceDiagram
 
 ## Where a task can be
 
+A fail with proof leaves a task in `building`, back with its builder. The third one parks it.
+
 ```mermaid
 stateDiagram-v2
   [*] --> building
   building --> verified: a pass with proof
-  building --> building: a fail with proof
   building --> parked: a third fail
   verified --> building: a reviewer said no
   verified --> held: high risk, not approved
