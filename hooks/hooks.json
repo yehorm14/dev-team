@@ -1,0 +1,28 @@
+{
+  "description": "Blocks dangerous commands everywhere. In repos with .claude/dev-team.json it also keeps shared branches for the integrator and approvals for the person.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Write|Edit|NotebookEdit|Read",
+        "hooks": [
+          { "type": "command", "command": "python3", "args": ["${CLAUDE_PLUGIN_ROOT}/bin/devteam", "hook", "guard"], "timeout": 10 }
+        ]
+      }
+    ],
+    "UserPromptExpansion": [
+      {
+        "matcher": "dev-team:approve",
+        "hooks": [
+          { "type": "command", "command": "python3", "args": ["${CLAUDE_PLUGIN_ROOT}/bin/devteam", "hook", "approve"], "timeout": 30 }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "python3", "args": ["${CLAUDE_PLUGIN_ROOT}/bin/devteam", "hook", "stop"], "timeout": 15 }
+        ]
+      }
+    ]
+  }
+}

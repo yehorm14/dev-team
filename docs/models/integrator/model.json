@@ -1,0 +1,25 @@
+{
+  "rule": "Dev only ever becomes a combination that was tested, from commits that were verified, and risky commits wait for the person without blocking the rest",
+  "module": "Integrator.tla",
+  "config": "Integrator.cfg",
+  "breaks": {
+    "break-no-lock.cfg": "one merge at a time",
+    "break-no-compare.cfg": "looking whether dev moved before landing",
+    "break-old-verdict.cfg": "a verdict that counts for one commit only",
+    "break-old-approval.cfg": "an approval that counts for one commit only"
+  },
+  "code": [
+    "devteam/merge.py",
+    "devteam/landing.py#land",
+    "devteam/landing.py#_push",
+    "devteam/landing.py#_local",
+    "devteam/combined.py",
+    "devteam/store.py#only_one_integrator",
+    "devteam/approvals.py"
+  ],
+  "proved": {
+    "model": "21c960f95d7cc5ab",
+    "code": "f682f4902b85da72",
+    "still_true": "Landing still moves dev only from the tested base: git update-ref compares, and a fast-forward refuses anything else"
+  }
+}
