@@ -1,0 +1,51 @@
+{
+  "permissions": {
+    "defaultMode": "auto",
+    "denyInsteadOfPrompting": true,
+    "deny": [
+      "Bash(sudo *)",
+      "Bash(su *)",
+      "Read(~/.ssh/**)",
+      "Read(~/.aws/**)",
+      "Read(~/.gnupg/**)",
+      "Read(**/.env)",
+      "Read(**/.env.*)"
+    ]
+  },
+  "sandbox": {
+    "enabled": true,
+    "filesystem": {
+      "allowWrite": [
+        "~/.gradle",
+        "~/.konan",
+        "~/.android",
+        "~/.m2",
+        "~/.npm",
+        "~/.pnpm-store",
+        "~/.cache",
+        "~/Library/Caches",
+        "~/Library/Developer"
+      ]
+    },
+    "network": {
+      "allowedDomains": [
+        "github.com",
+        "*.github.com",
+        "*.githubusercontent.com",
+        "registry.npmjs.org",
+        "*.npmjs.org",
+        "pypi.org",
+        "files.pythonhosted.org",
+        "repo.maven.apache.org",
+        "repo1.maven.org",
+        "maven.google.com",
+        "dl.google.com",
+        "plugins.gradle.org",
+        "services.gradle.org",
+        "downloads.gradle.org",
+        "cache-redirector.jetbrains.com",
+        "download.jetbrains.com"
+      ]
+    }
+  }
+}
