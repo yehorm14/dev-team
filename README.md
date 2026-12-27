@@ -41,7 +41,7 @@ It can't promise that a person's goal was the right one, or find a mistake that 
 
 ## Install
 
-You need Claude Code, git and Python 3.9 or newer. Java is only for TLA+ models.
+You need macOS or Linux, Claude Code, git and Python 3.9 or newer. Java is only for TLA+ models.
 
 ```
 /plugin marketplace add yehorm14/dev-team

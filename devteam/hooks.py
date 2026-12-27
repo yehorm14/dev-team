@@ -55,10 +55,10 @@ def _guard(event: dict, now: float) -> Answer:
 
 def _approve(event: dict, now: float) -> Answer:
     root = find_root(event.get("cwd") or os.getcwd())
-    if not config.is_enabled(root):
+    if root is None or not Store(root).is_in_use():
         return 0, "Nothing was approved: this repo does not use dev-team.", ""
     try:
-        done = approvals.approve(Git(root), Store(root), config.load(root), event.get("command_args", ""))
+        done = approvals.approve(Git(root), Store(root), config.load_or_default(root), event.get("command_args", ""))
     except Refused as refusal:
         return 0, f"Nothing was approved. {refusal}", ""
     return 0, f"The person approved {', '.join(done)}. Ask the integrator to merge exactly that.", ""

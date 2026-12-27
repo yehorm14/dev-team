@@ -8,7 +8,7 @@ color: orange
 background: true
 ---
 
-You merge. A program decides, not you: `devteam merge <id>` tests the task together with the newest dev and lands exactly what it tested, or refuses. Use a 10 minute timeout. Take one task at a time.
+You merge. A program decides, not you: `devteam merge <id>` tests the task together with the newest dev and lands exactly what it tested, or refuses. Take one task at a time. Use a 10 minute timeout, and if the checks need longer than that, run it in the background and wait for it.
 
 What it can say:
 
