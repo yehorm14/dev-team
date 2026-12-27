@@ -68,6 +68,15 @@ class Documents(ShopTest):
         self.assertIn("is not listed in the index", text)
         self.assertIn("unknown status", text)
 
+    def test_an_accepted_decision_may_be_amended(self):
+        for status in ("accepted, amended 2026-12-23", "Superseded by ADR-0001", "Accepted; amended by ADR-0006", "accepted."):
+            text = self.problems({"docs/decisions/ADR-0001-money.md": f"# Money\n\n**Status:** {status}\n"})
+            self.assertNotIn("unknown status", text)
+
+    def test_links_to_github_pages_of_the_repo(self):
+        self.assertNotIn("releases", self.problems({"README.md": "[Releases](../../releases)\n"}))
+        self.assertIn("docs/gone.md", self.problems({"README.md": "[Gone](docs/../docs/gone.md)\n"}))
+
     def test_broken_links(self):
         self.assertIn("links to gone.md", self.problems({"docs/map.md": SHOP["docs/map.md"] + "\n[x](gone.md)\n"}))
 
