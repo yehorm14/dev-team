@@ -1,0 +1,22 @@
+{
+  "base_branch": "main",
+  "release_branch": "main",
+  "land": "pr",
+  "checks": [
+    { "name": "tests", "run": "python3 -m unittest discover --quiet" }
+  ],
+  "timeout_seconds": 300,
+  "source_dirs": ["devteam", "bin", "extras"],
+  "high_risk_paths": [
+    "devteam/guard.py",
+    "devteam/approvals.py",
+    "devteam/merge.py",
+    "devteam/landing.py",
+    "devteam/release.py",
+    "devteam/hooks.py",
+    "hooks/**",
+    "skills/approve/**",
+    "extras/autopilot-settings.json"
+  ],
+  "comments": "few"
+}
