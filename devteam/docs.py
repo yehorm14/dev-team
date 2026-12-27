@@ -15,6 +15,8 @@ MAX_CLAUDE_LINES = 100
 OUTSIDE = "outside"
 RUN_FACTS = ("Start", "Ready when", "Stop")
 FEATURE_FACTS = ("Open", "Do", "Expect", "Code", "Diagram")
+STATUSES = ("proposed", "accepted", "rejected")
+GITHUB_PAGE = re.compile(r"(\.\./)+(releases|issues|pulls?|actions|wiki|discussions|security)\b")
 CODE_SUFFIXES = {
     ".py", ".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".java", ".kt", ".kts", ".swift", ".go", ".rs", ".rb",
     ".php", ".cs", ".c", ".h", ".cpp", ".hpp", ".scala", ".dart", ".vue", ".svelte", ".gd", ".sh", ".sql",
@@ -226,10 +228,10 @@ def _decisions(root: Path, config: Config) -> List[str]:
         if status is None:
             found.append(f"{name} has no status")
             continue
-        newer = re.match(r"superseded by (ADR-\d+)", status.group(1))
+        newer = re.match(r"superseded by (ADR-\d+)", status.group(1), flags=re.IGNORECASE)
         if newer and not list(folder.glob(f"{newer.group(1)}-*.md")):
             found.append(f"{name} was replaced by {newer.group(1)}, which does not exist")
-        if not newer and status.group(1).split()[0].lower() not in ("proposed", "accepted", "rejected"):
+        if not newer and re.split(r"\W", status.group(1).lower())[0] not in STATUSES:
             found.append(f"{name} has an unknown status: {status.group(1)}")
     return found
 
@@ -245,6 +247,14 @@ def _links(root: Path, config: Config) -> List[str]:
         for target in re.findall(r"\]\(([^)\s]+)\)", prose):
             if re.match(r"[a-z][a-z0-9+.-]*:|#|/", target):
                 continue
-            if not (page.parent / target.split("#")[0]).exists():
+            linked = page.parent / target.split("#")[0]
+            if _is_github_page(root, linked, target):
+                continue
+            if not linked.exists():
                 found.append(f"{page.relative_to(root)} links to {target}, which does not exist")
     return found
+
+
+def _is_github_page(root: Path, linked: Path, target: str) -> bool:
+    outside = root.resolve() not in linked.resolve().parents
+    return outside and GITHUB_PAGE.match(target) is not None
