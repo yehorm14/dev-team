@@ -1,0 +1,9 @@
+{
+  "rule": "An order is never charged twice, even if the browser retries and the server restarts",
+  "module": "Payment.tla",
+  "config": "Payment.cfg",
+  "breaks": {
+    "break-no-order-number.cfg": "sending the order number, so the bank knows a retry when it sees one"
+  },
+  "code": ["src/checkout/pay.ts#payOrder"]
+}
