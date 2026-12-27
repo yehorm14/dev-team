@@ -1,0 +1,38 @@
+{
+  "name": "dev-team",
+  "version": "1.0.0",
+  "description": "A team of agents whose work you can trust: one builds, another runs it and tries to break it, a third merges only what was tested. High-risk work waits for you.",
+  "author": { "name": "yehorm14", "url": "https://github.com/yehorm14" },
+  "repository": "https://github.com/yehorm14/dev-team",
+  "keywords": ["agents", "verification", "documentation", "tla+", "autopilot"],
+  "userConfig": {
+    "never_touch": {
+      "type": "string",
+      "title": "Repos autopilot must never touch",
+      "description": "Repo names separated by commas, or the word none. Autopilot does not start until this is set.",
+      "required": false
+    },
+    "pause_at": {
+      "type": "number",
+      "title": "Pause at this much of the 5-hour limit",
+      "description": "Autopilot waits for the reset, then carries on.",
+      "default": 90,
+      "min": 20,
+      "max": 100
+    },
+    "weekly_stop_at": {
+      "type": "number",
+      "title": "Stop at this much of the weekly limit",
+      "description": "Autopilot wraps up and ends the run.",
+      "default": 95,
+      "min": 20,
+      "max": 100
+    },
+    "notify": {
+      "type": "boolean",
+      "title": "Notify me when a run ends",
+      "description": "Shows one notification on this computer.",
+      "default": true
+    }
+  }
+}

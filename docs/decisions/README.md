@@ -1,0 +1,9 @@
+# Decisions
+
+| Record | Decision | Status |
+|---|---|---|
+| [ADR-0001](ADR-0001-a-program-merges.md) | A program merges, an agent only starts it | Accepted |
+| [ADR-0002](ADR-0002-approval-is-typed.md) | Only a typed command counts as approval, for one commit | Accepted |
+| [ADR-0003](ADR-0003-documents-are-checked.md) | Documents point at code and are compared with it | Accepted |
+| [ADR-0004](ADR-0004-our-own-tla-step.md) | We run TLA+ ourselves | Accepted |
+| [ADR-0005](ADR-0005-few-comments.md) | New comments are blocked, with few exceptions | Accepted |

@@ -1,0 +1,16 @@
+{
+  "base_branch": "dev",
+  "release_branch": "main",
+  "land": "push",
+  "setup": "npm ci",
+  "checks": [
+    { "name": "types", "run": "npm run typecheck" },
+    { "name": "lint", "run": "npm run lint" },
+    { "name": "structure", "run": "npx depcruise src" },
+    { "name": "tests", "run": "npm test" }
+  ],
+  "timeout_seconds": 900,
+  "source_dirs": ["src"],
+  "high_risk_paths": ["src/checkout/**"],
+  "comments": "few"
+}
