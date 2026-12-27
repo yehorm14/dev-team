@@ -29,7 +29,7 @@ class Repo:
 
     @property
     def config(self) -> config.Config:
-        return config.load(self.root) if config.is_enabled(self.root) else config.Config()
+        return config.load_or_default(self.root)
 
 
 def main(arguments: List[str]) -> int:

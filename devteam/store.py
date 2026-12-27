@@ -32,6 +32,9 @@ class Store:
     def __init__(self, root):
         self.folder = common_dir(root) / "devteam"
 
+    def is_in_use(self) -> bool:
+        return (self.folder / "tasks").is_dir()
+
     def _file(self, kind: str, key: str) -> Path:
         return self.folder / kind / f"{key}.json"
 

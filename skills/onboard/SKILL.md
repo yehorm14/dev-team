@@ -41,4 +41,6 @@ Create `dev` from the default branch if it is missing, and push it if there is a
 
 `devteam check` and `devteam doctor` until both are clean. Then `dev-team:verifier`, `dev-team:reviewer` and `dev-team:integrator` as for any task. It is held because it changes how agents work here, so show the person what will change and let them type `/dev-team:approve onboard-dev-team`.
 
+When it has merged, switch this checkout to `dev`, where the settings now are.
+
 Then report: what the project is, the three worst problems you found, and what you would do first.

@@ -10,8 +10,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from devteam import autopilot, cli, hooks
-from tests.support import ShopTest, write
+from devteam import autopilot, cli, config, hooks, tasks
+from tests.support import SHOP, ShopTest, write
 from tests.test_autopilot import NOW, usage
 
 PROGRAM = Path(__file__).resolve().parent.parent / "bin" / "devteam"
@@ -115,6 +115,20 @@ class HookCalls(ShopTest):
         self.assertEqual(code, 0, err)
         self.assertIn("refunds", out)
         self.assertEqual(self.merge(task).status, "merged")
+
+    def test_onboarding_can_be_approved_before_the_settings_are_on_this_branch(self):
+        self.git.run("rm", "--quiet", config.CONFIG_PATH)
+        self.git.run("commit", "--quiet", "--message=Before dev-team")
+        self.git.run("branch", "--force", "dev", "main")
+        task = tasks.create(self.git, self.store, config.Config(), "Onboard", "normal", ["The app starts"])
+        self.build(task, {config.CONFIG_PATH: SHOP[config.CONFIG_PATH]})
+        self.verify(task)
+        self.review(task)
+        self.merge(task)
+        code, out, err = self.hook("approve", {"command_name": "dev-team:approve", "command_args": "onboard"})
+        self.assertIn("The person approved onboard", out)
+        event = {"tool_name": "Bash", "tool_input": {"command": "devteam hook approve"}}
+        self.assertEqual(self.hook("guard", event)[0], 2)
 
     def test_a_mistyped_approval_says_so(self):
         code, out, err = self.hook("approve", {"command_name": "dev-team:approve", "command_args": "refund"})

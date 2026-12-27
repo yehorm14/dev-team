@@ -134,7 +134,7 @@ def _off_limits(call: Call) -> Optional[str]:
 
 def _in_repo(call: Call, commands: List[List[str]]) -> Optional[str]:
     root = find_root(call.folder)
-    if not config.is_enabled(root):
+    if root is None or not (config.is_enabled(root) or Store(root).is_in_use()):
         return None
     if RECORDS.search(call.command) or "/.git/devteam/" in call.file:
         return "dev-team records are written by the devteam command, never by hand."
@@ -164,7 +164,7 @@ def _devteam(words: List[str], agent: str) -> Optional[str]:
 
 def _settings(root: Path) -> config.Config:
     try:
-        return config.load(root)
+        return config.load_or_default(root)
     except Refused:
         return config.Config()
 

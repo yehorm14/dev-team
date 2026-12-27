@@ -66,6 +66,10 @@ def load(root) -> Config:
     return _parse(path.read_text())
 
 
+def load_or_default(root) -> Config:
+    return load(root) if is_enabled(root) else Config()
+
+
 def is_committed(git: Git, commit: str) -> bool:
     return git.ok("cat-file", "-e", f"{commit}:{CONFIG_PATH}")
 
