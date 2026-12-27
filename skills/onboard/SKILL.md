@@ -12,6 +12,7 @@ Notes from the person: `$ARGUMENTS`
 ## 1. Look
 
 - `git status` must be clean. Note the default branch, whether `dev` exists, the remote, and who else works here.
+- Read `CONTRIBUTING.md` and any team rules on agents. Where they are stricter than this plugin, they win. If a person must review every change before it merges, stop and say so: the integrator merges without one.
 - If `.claude/dev-team.env` exists, this repo used version 0.x. Keep its documents, carry `TEST_COMMAND` over, and delete that file and `.claude/autopilot/` in this change.
 - Run the app, the tests, the linter and the type checker yourself. Write down the exact commands and what fails today.
 
@@ -32,7 +33,7 @@ Start one `dev-team:mapper` per area, together. In a large repo, begin with the 
 Create `dev` from the default branch if it is missing, and push it if there is a remote. Then `devteam task new "Onboard dev-team" --criterion "The app starts and stops as docs/features.md says" --criterion "Each diagram matches what happens when the feature runs"`, and switch to the task branch in a worktree.
 
 - `.claude/dev-team.json` from `${CLAUDE_PLUGIN_ROOT}/templates/dev-team.json`. `checks` are the commands that must pass before anything merges, quickest first. `high_risk_paths` come from the person's answer.
-- Documents with the document skill. Keep a `CLAUDE.md` that exists and add what is missing.
+- Documents with the document skill. Keep a `CLAUDE.md` that exists and add what is missing. If `docs/map.md` is already about something else, rename it first.
 - Checks for structure, using the stack's own tools: strict types, a linter, and rules for which part may use which (dependency-cruiser, import-linter, ArchUnit or similar). Start with rules that pass today. Existing problems become tasks, not a wall of errors.
 - `devteam ci` if the repo is on GitHub, so people without the plugin get the same checks. Add the language setup to the workflow it writes.
 - `.claude/worktrees/` in `.gitignore`.
