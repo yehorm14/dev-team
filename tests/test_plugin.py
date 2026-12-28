@@ -62,6 +62,26 @@ class Prompts(unittest.TestCase):
             head = frontmatter(PLUGIN / "skills" / name / "SKILL.md")
             self.assertEqual(head.get("disable-model-invocation"), "true")
 
+    def test_a_newcomer_finds_every_command_and_agent_in_the_readme(self):
+        readme = (PLUGIN / "README.md").read_text()
+        commands = [f"`/dev-team:{path.parent.name}" for path in PLUGIN.glob("skills/*/SKILL.md")]
+        agents = [f"| {path.stem.replace('-', ' ').capitalize()} |" for path in PLUGIN.glob("agents/*.md")]
+        for name in commands + agents:
+            with self.subTest(name=name):
+                self.assertIn(name, readme)
+
+    def test_claude_can_explain_the_plugin_without_being_told_where_to_look(self):
+        path = PLUGIN / "skills/help/SKILL.md"
+        self.assertNotIn("disable-model-invocation", frontmatter(path))
+        self.assertIn("${CLAUDE_PLUGIN_ROOT}/README.md", path.read_text())
+
+    def test_help_names_every_command_only_a_person_can_type(self):
+        text = (PLUGIN / "skills/help/SKILL.md").read_text()
+        for path in PLUGIN.glob("skills/*/SKILL.md"):
+            if frontmatter(path).get("disable-model-invocation") == "true":
+                with self.subTest(name=path.parent.name):
+                    self.assertIn(f"`/dev-team:{path.parent.name}`", text)
+
     def test_agents_that_judge_cannot_edit(self):
         for name in ("verifier", "reviewer", "integrator", "senior-advisor"):
             tools = frontmatter(PLUGIN / "agents" / f"{name}.md")["tools"]
@@ -75,6 +95,10 @@ class Packaging(unittest.TestCase):
         hooks = json.loads((PLUGIN / "hooks/hooks.json").read_text())["hooks"]
         names = [hook["args"][-1] for groups in hooks.values() for group in groups for hook in group["hooks"]]
         self.assertEqual(sorted(names), ["approve", "guard", "stop"])
+
+    def test_the_licence_is_there_and_named(self):
+        manifest = json.loads((PLUGIN / ".claude-plugin/plugin.json").read_text())
+        self.assertTrue((PLUGIN / "LICENSE").read_text().startswith(f"{manifest['license']} License"))
 
     def test_the_settings_template_is_valid(self):
         raw = json.loads((PLUGIN / "templates/dev-team.json").read_text())

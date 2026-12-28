@@ -1,9 +1,10 @@
 {
   "name": "dev-team",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "A team of agents whose work you can trust: one builds, another runs it and tries to break it, a third merges only what was tested. High-risk work waits for you.",
   "author": { "name": "yehorm14", "url": "https://github.com/yehorm14" },
   "repository": "https://github.com/yehorm14/dev-team",
+  "license": "MIT",
   "keywords": ["agents", "verification", "documentation", "tla+", "autopilot"],
   "userConfig": {
     "never_touch": {
