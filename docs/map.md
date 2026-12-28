@@ -8,7 +8,8 @@
 | Command parser | Finds every command inside a shell line | `devteam/commandline.py#simple_commands` | `tests/test_guard.py` |
 | Tasks | A piece of work, its branch, criteria and risk | `devteam/tasks.py#create` | `tests/test_verdicts.py` |
 | Verdicts | Accepts a pass only with proof for that commit. Second reviews | `devteam/verdicts.py#record` | `tests/test_verdicts.py` |
-| Approvals | A person's yes to one exact commit | `devteam/approvals.py#approve` | `tests/test_merge.py` |
+| Approvals | A person's yes to the exact commit that was held | `devteam/approvals.py#approve` | `tests/test_merge.py` |
+| Weakened tests | Notices a task whose tests check less than before | `devteam/weakened.py#reasons` | `tests/test_weakened.py` |
 | Merge | Decides whether a task may land, is held or is refused | `devteam/merge.py#integrate` | `tests/test_merge.py` |
 | Combined code | The one folder where a task and the newest dev are tested together | `devteam/combined.py#merge` | `tests/test_merge.py` |
 | Landing | Moves the shared branch, only if nobody moved it since the test | `devteam/landing.py#land`, `devteam/integration.py#tip` | `tests/test_merge.py` |

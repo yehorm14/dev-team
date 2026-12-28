@@ -3,11 +3,13 @@ EXTENDS Naturals, FiniteSets
 
 CONSTANTS
   Tasks, Risky, Mergers, Versions, None,
-  OneMergerAtATime, CompareBeforeLanding, VerdictIsForTheCommit, ApprovalIsForTheCommit
+  OneMergerAtATime, CompareBeforeLanding, VerdictIsForTheCommit, ApprovalIsForTheCommit,
+  ApprovalIsForWhatWasHeld
 
 VARIABLES
   head,       \* the newest commit on each task branch
   verified,   \* the commits a verifier passed
+  held,       \* the commits the integrator checked and then held for the person
   approved,   \* the commits the person approved
   dev,        \* what the shared branch holds
   worktree,   \* the one folder where combined code is tested
@@ -15,7 +17,7 @@ VARIABLES
   merger,     \* what each merger is doing
   landed      \* every landing: what was tested, and what dev became
 
-vars == <<head, verified, approved, dev, worktree, lock, merger, landed>>
+vars == <<head, verified, held, approved, dev, worktree, lock, merger, landed>>
 
 Commits == Tasks \X Versions
 Teammate == <<"teammate", 1>>
@@ -24,6 +26,7 @@ Idle == [step |-> "idle", commit |-> None, base |-> {}, tested |-> {}]
 Init ==
   /\ head = [t \in Tasks |-> 1]
   /\ verified = {}
+  /\ held = {}
   /\ approved = {}
   /\ dev = {}
   /\ worktree = {}
@@ -34,21 +37,22 @@ Init ==
 Build(t) ==
   /\ head[t] + 1 \in Versions
   /\ head' = [head EXCEPT ![t] = @ + 1]
-  /\ UNCHANGED <<verified, approved, dev, worktree, lock, merger, landed>>
+  /\ UNCHANGED <<verified, held, approved, dev, worktree, lock, merger, landed>>
 
 Verify(t) ==
   /\ verified' = verified \union {<<t, head[t]>>}
-  /\ UNCHANGED <<head, approved, dev, worktree, lock, merger, landed>>
+  /\ UNCHANGED <<head, held, approved, dev, worktree, lock, merger, landed>>
 
 Approve(t) ==
   /\ t \in Risky
+  /\ ApprovalIsForWhatWasHeld => <<t, head[t]>> \in held
   /\ approved' = approved \union {<<t, head[t]>>}
-  /\ UNCHANGED <<head, verified, dev, worktree, lock, merger, landed>>
+  /\ UNCHANGED <<head, verified, held, dev, worktree, lock, merger, landed>>
 
 TeammatePushes ==
   /\ Teammate \notin dev
   /\ dev' = dev \union {Teammate}
-  /\ UNCHANGED <<head, verified, approved, worktree, lock, merger, landed>>
+  /\ UNCHANGED <<head, verified, held, approved, worktree, lock, merger, landed>>
 
 HasVerdict(c) ==
   IF VerdictIsForTheCommit THEN c \in verified ELSE \E v \in Versions : <<c[1], v>> \in verified
@@ -66,12 +70,12 @@ Take(m, t) ==
   /\ lock' = m
   /\ worktree' = dev \union {c}
   /\ merger' = [merger EXCEPT ![m] = [step |-> "testing", commit |-> c, base |-> dev, tested |-> {}]]
-  /\ UNCHANGED <<head, verified, approved, dev, landed>>
+  /\ UNCHANGED <<head, verified, held, approved, dev, landed>>
 
 ChecksPass(m) ==
   /\ merger[m].step = "testing"
   /\ merger' = [merger EXCEPT ![m].step = "landing", ![m].tested = worktree]
-  /\ UNCHANGED <<head, verified, approved, dev, worktree, lock, landed>>
+  /\ UNCHANGED <<head, verified, held, approved, dev, worktree, lock, landed>>
 
 Release(m) ==
   /\ lock' = IF lock = m THEN None ELSE lock
@@ -80,11 +84,12 @@ Release(m) ==
 ChecksFail(m) ==
   /\ merger[m].step = "testing"
   /\ Release(m)
-  /\ UNCHANGED <<head, verified, approved, dev, worktree, landed>>
+  /\ UNCHANGED <<head, verified, held, approved, dev, worktree, landed>>
 
 Hold(m) ==
   /\ merger[m].step = "landing"
   /\ ~HasApproval(merger[m].commit)
+  /\ held' = held \union {merger[m].commit}
   /\ Release(m)
   /\ UNCHANGED <<head, verified, approved, dev, worktree, landed>>
 
@@ -92,7 +97,7 @@ StartOver(m) ==
   /\ merger[m].step = "landing"
   /\ dev # merger[m].base
   /\ Release(m)
-  /\ UNCHANGED <<head, verified, approved, dev, worktree, landed>>
+  /\ UNCHANGED <<head, verified, held, approved, dev, worktree, landed>>
 
 Land(m) ==
   /\ merger[m].step = "landing"
@@ -101,12 +106,12 @@ Land(m) ==
   /\ dev' = dev \union worktree
   /\ landed' = landed \union {[tested |-> merger[m].tested, became |-> dev']}
   /\ Release(m)
-  /\ UNCHANGED <<head, verified, approved, worktree>>
+  /\ UNCHANGED <<head, verified, held, approved, worktree>>
 
 Crash(m) ==
   /\ merger[m].step # "idle"
   /\ Release(m)
-  /\ UNCHANGED <<head, verified, approved, dev, worktree, landed>>
+  /\ UNCHANGED <<head, verified, held, approved, dev, worktree, landed>>
 
 MergerMoves(m) == ChecksPass(m) \/ ChecksFail(m) \/ Hold(m) \/ StartOver(m) \/ Land(m)
 
@@ -120,6 +125,7 @@ Spec == Init /\ [][Next]_vars /\ \A m \in Mergers : WF_vars(MergerMoves(m))
 OnlyTestedCodeLands == \A l \in landed : l.became = l.tested
 OnlyVerifiedCodeLands == \A c \in dev \ {Teammate} : c \in verified
 RiskyCodeWaitsForThePerson == \A c \in dev : c[1] \in Risky => c \in approved
+ThePersonApprovesOnlyCheckedCode == approved \subseteq verified
 NothingIsLost == [][dev \subseteq dev']_dev
 HeldWorkNeverBlocksTheRest == lock # None ~> lock = None
 =============================================================================

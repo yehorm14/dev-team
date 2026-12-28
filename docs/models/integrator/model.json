@@ -1,12 +1,13 @@
 {
-  "rule": "Dev only ever becomes a combination that was tested, from commits that were verified, and risky commits wait for the person without blocking the rest",
+  "rule": "Dev only ever becomes a combination that was tested, from commits that were verified, risky commits wait for the person without blocking the rest, and the person can only approve a commit that was checked and held",
   "module": "Integrator.tla",
   "config": "Integrator.cfg",
   "breaks": {
     "break-no-lock.cfg": "one merge at a time",
     "break-no-compare.cfg": "looking whether dev moved before landing",
     "break-old-verdict.cfg": "a verdict that counts for one commit only",
-    "break-old-approval.cfg": "an approval that counts for one commit only"
+    "break-old-approval.cfg": "an approval that counts for one commit only",
+    "break-unseen-approval.cfg": "an approval that is only taken for the commit that was held"
   },
   "code": [
     "devteam/merge.py",
@@ -18,8 +19,8 @@
     "devteam/approvals.py"
   ],
   "proved": {
-    "model": "21c960f95d7cc5ab",
-    "code": "ed66e8747407fdb4",
-    "still_true": "The new step only refuses a task before it is combined or tested. It changes no branch, lock, verdict or approval, so every order the model allows is unchanged."
+    "model": "9fbbed01a30f7403",
+    "code": "af76141e9aac7a36",
+    "still_true": "The model now has the held set: Hold writes down the commit it tested, and Approve is only taken while the branch is at a held commit, as approvals.py does with held_at. The check for weakened tests only adds reasons that make a task risky before anything is combined, so it changes no order."
   }
 }

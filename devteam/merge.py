@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import List
 
-from devteam import approvals, checks, combined, config, credit, landing, tasks, verdicts
+from devteam import approvals, checks, combined, config, credit, landing, tasks, verdicts, weakened
 from devteam.config import Config
 from devteam.errors import BaseMoved, ChecksFailed, Refused
 from devteam.git import Git
@@ -43,7 +43,7 @@ def _attempt(git: Git, store: Store, task: Task) -> Outcome:
         raise Refused(f"{task.id} has nothing that {settings.base_branch} doesn't have already.")
     _require_no_credit(git, settings, base, candidate)
     changed = git.changed_files(base, candidate)
-    reasons = tasks.reasons_for_high_risk(task, changed, settings)
+    reasons = tasks.reasons_for_high_risk(task, changed, settings) + weakened.reasons(git, base, candidate)
     _require_verdicts(store, task, candidate, changed, reasons)
 
     message = _message(task, candidate, reasons)
@@ -92,7 +92,7 @@ def _require_verdicts(store: Store, task: Task, candidate: str, changed: List[st
 
 
 def _hold(store: Store, task: Task, candidate: str, reasons: List[str], results: List[checks.Result]) -> Outcome:
-    task.status, task.note = "held", "; ".join(reasons)
+    task.status, task.note, task.held_at = "held", "; ".join(reasons), candidate
     tasks.save(store, task)
     return Outcome("held", candidate, reasons, results)
 

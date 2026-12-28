@@ -42,6 +42,10 @@ class Documents(ShopTest):
         text = self.problems(self.changed(DIAGRAM, "  %% Buyer", "  %% Ghost = src/price.py\n  %% Buyer"))
         self.assertIn("Ghost has a code line but is not in the diagram", text)
 
+    def test_a_diagram_that_mermaid_cannot_draw(self):
+        text = self.problems({DIAGRAM: SHOP[DIAGRAM].replace("Basket", "Create")})
+        self.assertIn(f"{DIAGRAM}: Mermaid keeps the word Create for itself in a sequenceDiagram", text)
+
     def test_at_least_one_runtime_diagram(self):
         chart = "```mermaid\nflowchart LR\n  A --> B\n  %% A = outside\n  %% B = src/price.py\n```\n"
         self.assertIn("nothing shows what happens at runtime", self.problems({DIAGRAM: chart}))
@@ -136,6 +140,20 @@ class Diagrams(unittest.TestCase):
             "  B -- reads --> C[(Db)]\n  B & D ==> E\n  E -.-> F\n  style A fill:#fff\n  classDef x fill:#000"
         )
         self.assertEqual(self.names(text), {"A", "B", "C", "D", "E", "F"})
+
+    def unusable(self, text):
+        return mermaid.unusable_names(mermaid.diagrams_in(f"```mermaid\n{text}\n```\n")[0])
+
+    def test_words_a_sequence_diagram_keeps_for_itself(self):
+        text = (
+            "sequenceDiagram\n  participant Create\n  participant Creator\n  Create->>Creator: go\n"
+            "  Creator->>end-user: done\n  Creator->>Order-create: note"
+        )
+        self.assertEqual(self.unusable(text), ["Create", "end-user"])
+
+    def test_words_other_diagrams_keep_for_themselves(self):
+        self.assertEqual(self.unusable("flowchart LR\n  Start --> end\n  End --> Ender"), ["end"])
+        self.assertEqual(self.unusable("stateDiagram-v2\n  [*] --> Note\n  Note --> noted"), ["Note"])
 
     def test_entities(self):
         text = "erDiagram\n  USER ||--o{ ORDER : places\n  ORDER {\n    int id\n  }"

@@ -17,7 +17,7 @@ def waiting(git: Git, store: Store) -> str:
 
 
 def _held(git: Git, store: Store, task: Task) -> str:
-    commit = tasks.head(git, task)
+    commit = task.held_at or tasks.head(git, task)
     verdict = store.load("verdicts", commit) or {}
     review = verdicts.second_review(store, commit)
     lines = [
@@ -28,8 +28,9 @@ def _held(git: Git, store: Store, task: Task) -> str:
         f"- Second review: {review.get('notes', 'none')}",
         f"- Proof: {store.evidence_folder(commit)}",
         f"- Read the change: git diff {git.run('merge-base', 'HEAD', commit)[:10]} {commit[:10]}",
-        f"- To approve exactly this version, type: /dev-team:approve {task.id}",
     ]
+    problem = tasks.why_not_approvable(git, task)
+    lines.append(f"- {problem}" if problem else f"- To approve exactly this version, type: /dev-team:approve {task.id}")
     return "\n".join(lines)
 
 

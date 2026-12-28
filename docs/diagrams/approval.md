@@ -12,13 +12,15 @@ sequenceDiagram
   participant Hook
   participant Approvals
   Integrator->>Merge: devteam merge
+  Merge->>Merge: write down the exact commit that is held
   Merge-->>Integrator: held, exit code 3
   Integrator-->>Lead: what waits and why
   Lead->>Lead: carry on with other tasks
   Lead->>Reports: devteam held, at the end
   Lead-->>Person: the change, the risk, the proof, the review
   Person->>Hook: types /dev-team:approve
-  Hook->>Approvals: record a yes for this exact commit
+  Hook->>Approvals: record a yes for the commit that was held
+  Approvals-->>Hook: refused if the branch has moved since
   Hook-->>Lead: the person approved it
   Lead->>Integrator: merge exactly that
   Integrator->>Merge: devteam merge

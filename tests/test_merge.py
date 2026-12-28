@@ -4,7 +4,7 @@ import os
 import unittest
 from unittest import mock
 
-from devteam import approvals, landing, tasks
+from devteam import approvals, landing, reports, tasks
 from devteam.config import CONFIG_PATH, Config
 from devteam.errors import Busy, ChecksFailed, Conflict, Refused
 from devteam.git import Git
@@ -36,7 +36,7 @@ class Merging(ShopTest):
         task = self.new_task("Discount")
         self.build(task, DISCOUNT)
         self.verify(task)
-        self.build(task, {"src/price.py": "def total(items):\n    return 0\n"})
+        self.build(task, {"src/price.py": "def total(items):\n    return sum(items) - 0 - 0\n"})
         with self.assertRaisesRegex(Refused, "no passing verdict"):
             self.merge(task)
 
@@ -196,6 +196,50 @@ class HighRisk(ShopTest):
         self.verify(self.task)
         self.review(self.task)
         self.assertEqual(self.merge(self.task).status, "held")
+
+    def test_only_the_version_that_was_held_can_be_approved(self):
+        self.verify(self.task)
+        self.review(self.task)
+        held = self.merge(self.task).commit
+        later = self.build(self.task, {"src/price.py": "def total(items):\n    return sum(items) - 0 - 0\n"})
+        with self.assertRaisesRegex(Refused, f"held at {held[:10]}.*now at {later[:10]}"):
+            approvals.approve(self.git, self.store, self.config, "refunds")
+        self.assertFalse(approvals.is_approved(self.store, later))
+        self.assertFalse(approvals.is_approved(self.store, held))
+
+    def test_a_version_the_person_never_saw_is_held_again(self):
+        self.verify(self.task)
+        self.review(self.task)
+        self.merge(self.task)
+        self.build(self.task, {"src/price.py": "def total(items):\n    return sum(items) - 0 - 0\n"})
+        with self.assertRaises(Refused):
+            approvals.approve(self.git, self.store, self.config, "refunds")
+        self.verify(self.task)
+        self.review(self.task)
+        self.assertEqual(self.merge(self.task).status, "held")
+
+    def test_work_held_by_an_older_version_is_held_again_first(self):
+        self.verify(self.task)
+        self.review(self.task)
+        self.merge(self.task)
+        task = self.reload(self.task)
+        task.held_at = ""
+        tasks.save(self.store, task)
+        with self.assertRaisesRegex(Refused, "older dev-team.*merged it again"):
+            approvals.approve(self.git, self.store, self.config, "refunds")
+        shown = reports.waiting(self.git, self.store)
+        self.assertIn("refunds was held by an older dev-team", shown)
+        self.assertNotIn("To approve exactly this version", shown)
+
+    def test_the_person_is_shown_the_version_that_was_held(self):
+        self.verify(self.task)
+        self.review(self.task)
+        held = self.merge(self.task).commit
+        self.assertIn(f"{held[:10]}\n- To approve exactly this version", reports.waiting(self.git, self.store))
+        later = self.build(self.task, {"src/price.py": "def total(items):\n    return sum(items) - 0 - 0\n"})
+        shown = reports.waiting(self.git, self.store)
+        self.assertIn(f"refunds was held at {held[:10]}, but its branch is now at {later[:10]}", shown)
+        self.assertNotIn("To approve exactly this version", shown)
 
     def test_a_task_marked_normal_is_held_when_it_touches_risky_code(self):
         task = self.new_task("Tidy up")

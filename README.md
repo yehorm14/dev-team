@@ -35,6 +35,8 @@ An agent saying "done" counts for nothing here. These are enforced by code in [`
 | Two changes work alone and break together | Each task is tested together with the newest dev, and that exact combination lands or nothing does |
 | A payment change slips through as "small" | Risky paths are recognised when merging, whatever the task was called |
 | It approves something for you | Approval only counts when you type `/dev-team:approve`. Agents are blocked from doing it |
+| The work changed after you were shown it | Your yes is only taken for the exact version that was checked and held. If the branch moved, it is checked and held again |
+| It makes the tests pass by taking tests away | A task that deletes tests, leaves a test file without checks or adds a skip needs a second review and your approval |
 | The diagram describes last month's code | Every box names the code it stands for. If that code is gone, the merge stops |
 | It writes a second version of something that exists | New code must be on the map, and the verifier looks for repeats |
 | It explains bad code with comments | New comments are blocked. Names and small functions explain the code, [decision records](docs/decisions/README.md) explain choices |
@@ -105,7 +107,7 @@ Yours. Commits, pull requests and comments get no co-author line, no session lin
 
 ### High-risk work
 
-Payments, sign-in, permissions, personal data, database changes and deployment are high risk, and so are the paths you list in `.claude/dev-team.json`. That work is built and run like everything else, gets a second review, and is then set aside. At the end you see what would change, why it is risky, the proof, and what the reviewer could not check. You approve that exact version, or you don't.
+Payments, sign-in, permissions, personal data, database changes and deployment are high risk, and so are the paths you list in `.claude/dev-team.json` and any task whose tests check less than before. That work is built and run like everything else, gets a second review, and is then set aside. At the end you see what would change, why it is risky, the proof, and what the reviewer could not check. You approve that exact version, or you don't.
 
 ### Autopilot
 

@@ -12,6 +12,7 @@ sequenceDiagram
   participant Integrator
   participant Merge
   participant Credit
+  participant Weakened
   participant Combined
   participant Checks
   participant Landing
@@ -26,6 +27,7 @@ sequenceDiagram
   Lead->>Integrator: merge this task
   Integrator->>Merge: devteam merge
   Merge->>Credit: no commit names Claude
+  Merge->>Weakened: do its tests still check as much?
   Merge->>Records: take the lock, find the verdict
   Merge->>Combined: the task on top of the newest dev
   Merge->>Checks: run everything on the combination
@@ -44,6 +46,7 @@ sequenceDiagram
   %% Integrator = agents/integrator.md
   %% Merge = devteam/merge.py#integrate
   %% Credit = devteam/credit.py#problems
+  %% Weakened = devteam/weakened.py#reasons
   %% Combined = devteam/combined.py#merge
   %% Checks = devteam/checks.py#run_all
   %% Landing = devteam/landing.py#land

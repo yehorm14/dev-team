@@ -22,9 +22,18 @@
 - Open: a repo with a verified and reviewed task that touches a risky path
 - Do: `devteam merge <task>`, type `/dev-team:approve <task>` in Claude Code, then merge again
 - Expect: exit code 3 and what the person needs to decide, dev unchanged, then a normal merge after the approval
-- Also try: a new commit after the approval, an agent running `devteam approve`
+- Also try: a new commit after it was held, a new commit after the approval, an agent running `devteam approve`
 - Code: `devteam/approvals.py#approve`
 - Diagram: [How an approval works](diagrams/approval.md)
+
+### Notice tests that check less
+
+- Open: a task branch that deletes a test, leaves a test file without checks, or adds a skip
+- Do: `devteam merge <task>`
+- Expect: it is refused until it has a second review, then held for the person, with what was taken away
+- Also try: move tests to another file, rename a test file, delete test data
+- Code: `devteam/weakened.py#reasons`
+- Diagram: [From a task to dev](diagrams/task-to-dev.md)
 
 ### Check a repo
 
