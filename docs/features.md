@@ -13,7 +13,7 @@
 - Open: a repo with `.claude/dev-team.json` and a verified task
 - Do: `devteam merge <task>`
 - Expect: the checks run on the task together with dev, then "merged as" and a commit that is now the tip of dev
-- Also try: a second task that only fails together with the first, a commit after the verdict, two merges at once
+- Also try: a second task that only fails together with the first, a commit after the verdict, two merges at once, `git merge dev` on the task after the verdict, the same with one line changed by hand
 - Code: `devteam/merge.py#integrate`
 - Diagram: [From a task to dev](diagrams/task-to-dev.md)
 
@@ -25,6 +25,24 @@
 - Also try: a new commit after it was held, a new commit after the approval, an agent running `devteam approve`
 - Code: `devteam/approvals.py#approve`
 - Diagram: [How an approval works](diagrams/approval.md)
+
+### Keep small findings without sending work back
+
+- Open: a repo with a task that passed with findings that don't block
+- Do: `devteam merge <task>`, `devteam findings`, then `devteam task new "Follow-ups" --findings`
+- Expect: the task merges, the findings are listed with their proof, and one new task has a criterion for each
+- Also try: `devteam findings` again, `devteam release` before the follow-up has merged
+- Code: `devteam/findings.py#follow_up`
+- Diagram: [From a task to dev](diagrams/task-to-dev.md)
+
+### Land through a pull request on a branch GitHub wants up to date
+
+- Open: a repo with `"land": "pr"`, a verified task, and a dev that moved since the task started
+- Do: `devteam merge <task>`
+- Expect: when GitHub refuses the task as it is, the program puts the task with the newest dev in it on the pull request and merges that, with exactly the files it tested
+- Also try: GitHub checks that are still running, a task the person approved before dev moved
+- Code: `devteam/landing.py#land`
+- Diagram: [From a task to dev](diagrams/task-to-dev.md)
 
 ### Notice tests that check less
 

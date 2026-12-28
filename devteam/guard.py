@@ -29,7 +29,7 @@ REPO_SETTINGS = re.compile(
     r"^/?repos/[^/]+/[^/]+/?$|/protection|/rulesets|/collaborators|/keys(/|$)|/hooks(/|$)|/actions/secrets|/environments"
 )
 RECORDS = re.compile(
-    r"\.git/devteam/(tasks|verdicts|reviews|approvals|ready|run)\b|devteam[. ]+(import +)?(approvals|hooks|store)\b"
+    r"\.git/devteam/(tasks|verdicts|reviews|approvals|followups|ready|run)\b|devteam[. ]+(import +)?(approvals|hooks|store)\b"
 )
 
 ROLES = {

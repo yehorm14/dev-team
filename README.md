@@ -31,7 +31,7 @@ An agent saying "done" counts for nothing here. These are enforced by code in [`
 |---|---|
 | It says it works, but nobody ran it | A pass needs proof for every criterion, from running the app. No run means no pass |
 | It checks its own work | The verifier is a new agent that isn't told the builder's story. Only its role can record a verdict |
-| The code changed after it was checked | A verdict counts for one exact commit |
+| The code changed after it was checked | A verdict counts for one exact commit. It only stays when git alone merged dev into it |
 | Two changes work alone and break together | Each task is tested together with the newest dev, and that exact combination lands or nothing does |
 | A payment change slips through as "small" | Risky paths are recognised when merging, whatever the task was called |
 | It approves something for you | Approval only counts when you type `/dev-team:approve`. Agents are blocked from doing it |
@@ -124,7 +124,7 @@ It waits when a 5-hour limit fills up, carries on after the reset, and ends at 9
 
 ### In a terminal
 
-`devteam` works without Claude too, from `bin/devteam` in the plugin folder: `devteam task list`, `devteam held`, `devteam check`, `devteam doctor`. `devteam ci` copies the checks into a repo, so GitHub runs them for people who don't have the plugin.
+`devteam` works without Claude too, from `bin/devteam` in the plugin folder: `devteam task list`, `devteam held`, `devteam findings`, `devteam check`, `devteam doctor`. `devteam ci` copies the checks into a repo, so GitHub runs them for people who don't have the plugin.
 
 ## How it works
 

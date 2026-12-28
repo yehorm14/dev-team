@@ -44,7 +44,7 @@ def _attempt(git: Git, store: Store, task: Task) -> Outcome:
     _require_no_credit(git, settings, base, candidate)
     changed = git.changed_files(base, candidate)
     reasons = tasks.reasons_for_high_risk(task, changed, settings) + weakened.reasons(git, base, candidate)
-    _require_verdicts(store, task, candidate, changed, reasons)
+    _require_verdicts(git, store, task, base, candidate, changed, reasons)
 
     message = _message(task, candidate, reasons)
     worktree = combined.merge(git, base, candidate, message)
@@ -81,11 +81,12 @@ def _require_no_credit(git: Git, settings: Config, base: str, candidate: str) ->
         raise Refused(credit.SET_A_PERSON)
 
 
-def _require_verdicts(store: Store, task: Task, candidate: str, changed: List[str], reasons: List[str]) -> None:
+def _require_verdicts(git: Git, store: Store, task: Task, base: str, candidate: str, changed: List[str],
+                     reasons: List[str]) -> None:
     needs_no_run = task.kind == "docs" and tasks.is_only_prose(changed)
-    if not needs_no_run and not verdicts.is_verified(store, candidate):
+    if not needs_no_run and verdicts.verdict_of(git, store, base, candidate).record.get("result") != "pass":
         raise Refused(f"{task.id} has no passing verdict for {candidate[:10]}. Send it to a verifier.")
-    if reasons and verdicts.second_review(store, candidate).get("decision") != "approve":
+    if reasons and verdicts.review_of(git, store, base, candidate).record.get("decision") != "approve":
         raise Refused(
             f"{task.id} is high risk ({'; '.join(reasons)}), so {candidate[:10]} needs a second review first."
         )

@@ -47,6 +47,38 @@ class Commands(ShopTest):
         self.assertEqual(code, 0, text)
         self.assertIn("merged", text)
 
+    def test_a_task_shows_the_verdict_that_counts_for_it(self):
+        task = self.new_task("Discount")
+        checked = self.build(task, {"src/price.py": "def total(items):\n    return sum(items) - 0\n"})
+        self.verify(task)
+        other = self.new_task("Greeting")
+        self.build(other, {"README.md": "# Shop\n\nWelcome.\n"})
+        self.verify(other)
+        self.merge(other)
+        Git(self.worktree(task)).run("merge", "--quiet", "--no-ff", "--message=Bring in dev", "dev")
+        code, text = self.run_in(self.root, "task", "show", "discount")
+        shown = json.loads(text)
+        self.assertEqual((shown["verdict"]["result"], shown["verdict_given_for"]), ("pass", checked))
+        self.assertNotEqual(shown["commit"], checked)
+
+    def test_findings_that_passed_become_one_follow_up_task(self):
+        task = self.new_task("Discount")
+        self.build(task, {"src/price.py": "def total(items):\n    return sum(items) - 0\n"})
+        small = {"what": "No currency sign", "proof": "Read 3 in the basket", "blocking": False}
+        self.verify(task, self.verdict(task, findings=[small]))
+        self.merge(task)
+        code, text = self.run_in(self.root, "findings")
+        self.assertEqual(code, 0, text)
+        self.assertIn("- discount: No currency sign\n  proof: Read 3 in the basket", text)
+        code, text = self.run_in(self.root, "task", "new", "Follow-ups", "--findings")
+        self.assertEqual(code, 0, text)
+        self.assertIn("follow-ups: branch task/follow-ups", text)
+        self.assertIn("No currency sign", self.reload(type("T", (), {"id": "follow-ups"})).criteria[0])
+        code, text = self.run_in(self.root, "findings")
+        self.assertIn("No findings are waiting", text)
+        code, text = self.run_in(self.root, "task", "new", "More follow-ups", "--findings")
+        self.assertEqual(code, 4, text)
+
     def test_the_builder_hears_about_credit_to_claude_before_the_verifier_starts(self):
         task = self.new_task("Discount")
         self.build(task, {"src/price.py": "def total(items):\n    return sum(items) - 0\n"})

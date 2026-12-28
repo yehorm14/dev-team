@@ -17,6 +17,7 @@ sequenceDiagram
   participant Checks
   participant Landing
   participant Records
+  participant Findings
   Lead->>Tasks: devteam task new
   Tasks->>Records: task, and a branch from the newest dev
   Lead->>Builder: build this task
@@ -24,11 +25,13 @@ sequenceDiagram
   Lead->>Verifier: verify this task
   Verifier->>Verdicts: devteam verdict, with proof
   Verdicts->>Records: a pass for this exact commit
+  Verdicts-->>Lead: passed, small findings are kept, merge it
   Lead->>Integrator: merge this task
   Integrator->>Merge: devteam merge
   Merge->>Credit: no commit names Claude
   Merge->>Weakened: do its tests still check as much?
-  Merge->>Records: take the lock, find the verdict
+  Merge->>Records: take the lock
+  Merge->>Verdicts: the verdict for this commit, or for what it was before git merged dev in
   Merge->>Combined: the task on top of the newest dev
   Merge->>Checks: run everything on the combination
   Merge->>Landing: land exactly this commit
@@ -38,6 +41,8 @@ sequenceDiagram
     Landing-->>Merge: dev is now the tested commit
     Merge->>Records: merged, give the lock back
   end
+  Lead->>Findings: devteam findings, when the rest is merged
+  Findings->>Tasks: one follow-up task for all of them
   %% Lead = references/lead-playbook.md
   %% Tasks = devteam/tasks.py#create
   %% Builder = agents/builder.md
@@ -51,6 +56,7 @@ sequenceDiagram
   %% Checks = devteam/checks.py#run_all
   %% Landing = devteam/landing.py#land
   %% Records = devteam/store.py#Store
+  %% Findings = devteam/findings.py#waiting
 ```
 
 ## Where a task can be

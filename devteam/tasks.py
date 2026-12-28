@@ -78,8 +78,12 @@ def everything(store: Store) -> List[Task]:
     return [Task(**raw) for raw in store.all("tasks")]
 
 
+def head_or_none(git: Git, task: Task) -> Optional[str]:
+    return git.commit(f"refs/heads/{task.branch}") or git.commit(f"refs/remotes/origin/{task.branch}")
+
+
 def head(git: Git, task: Task) -> str:
-    commit = git.commit(f"refs/heads/{task.branch}") or git.commit(f"refs/remotes/origin/{task.branch}")
+    commit = head_or_none(git, task)
     if commit is None:
         raise Refused(f"{task.branch} does not exist any more.")
     return commit

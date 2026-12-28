@@ -39,6 +39,16 @@ class Releases(ShopTest):
         self.assertIn("Discount", ready.body)
         self.assertIn("It works", ready.body)
 
+    def test_what_was_checked_is_listed_for_a_task_that_took_in_dev_before_it_merged(self):
+        task = self.new_task("Discount", criteria=["The total is right"])
+        self.build(task, CHANGE)
+        self.verify(task)
+        self.land("Greeting", {"README.md": "# Shop\n\nWelcome.\n"})
+        Git(self.worktree(task)).run("merge", "--quiet", "--no-ff", "--message=Bring in dev", "dev")
+        self.merge(task)
+        self.review_release()
+        self.assertIn("The total is right", self.prepare().body)
+
     def test_nothing_to_release(self):
         with self.assertRaisesRegex(Refused, "nothing"):
             self.prepare()

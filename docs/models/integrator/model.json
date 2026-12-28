@@ -20,7 +20,7 @@
   ],
   "proved": {
     "model": "9fbbed01a30f7403",
-    "code": "af76141e9aac7a36",
-    "still_true": "The model now has the held set: Hold writes down the commit it tested, and Approve is only taken while the branch is at a held commit, as approvals.py does with held_at. The check for weakened tests only adds reasons that make a task risky before anything is combined, so it changes no order."
+    "code": "0ebe44758eb320ce",
+    "still_true": "A verdict is still tied to the task's own commits. It now also counts for a commit that is only git's merge of dev into a verified one, which adds no change of the task's own, so a version in the model stands for the task's changes and not for one hash. The merge still tests the task with the newest dev and lands only that. Approvals are unchanged. In pull request mode the commit put on the pull request holds exactly the tested files, and the result is still compared with what was tested."
   }
 }

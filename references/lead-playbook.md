@@ -24,11 +24,12 @@ The verifier, reviewer and integrator are always new agents. Never ask the build
 4. **Builder.** Give the id, the parts on the map to reuse, and what the documents don't say.
 5. **Verifier.** Give the task id only. Your opinion or the builder's story would steer it.
 6. **Failed?** Send the findings, word for word, back to the same builder. After a second fail use a stronger model or split the task. After a third it is parked.
-7. **High risk?** Reviewer.
-8. **Integrator.** Several at a time is fine, it takes them in order.
+7. **Passed?** Never send it back for findings that don't block. The program keeps them: `devteam findings` at the end, then one task for all, `devteam task new "Follow-ups" --findings`.
+8. **High risk?** Reviewer.
+9. **Integrator.** Several at a time is fine, it takes them in order.
    - *Held*: it waits for the person. Carry on with work that doesn't build on it. Show it at the end.
-   - *Conflict* or *broken together*: the builder brings in dev, then a new verifier looks again.
-9. **Clean up.** Remove the worktrees of merged tasks (`git worktree remove`).
+   - *Conflict* or *broken together*: the builder brings in dev (`git merge`, never rebase), then a new verifier looks again. A merge git made alone keeps the verdict.
+10. **Clean up.** Remove the worktrees of merged tasks (`git worktree remove`).
 
 Run at most three builders at once, and only on tasks that touch different parts.
 

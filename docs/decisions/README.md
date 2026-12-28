@@ -10,3 +10,5 @@
 | [ADR-0006](ADR-0006-no-credit-to-claude.md) | Work carries the person's name, not Claude's | Accepted |
 | [ADR-0007](ADR-0007-a-yes-is-for-what-was-held.md) | A yes is only taken for the version that was held | Accepted |
 | [ADR-0008](ADR-0008-fewer-tests-is-high-risk.md) | A task whose tests check less is high risk | Accepted |
+| [ADR-0009](ADR-0009-a-verdict-follows-a-merge-of-dev.md) | A verdict follows git's own merge of dev, an approval does not | Accepted |
+| [ADR-0010](ADR-0010-a-pass-means-merge.md) | Work that passed is not sent back for small findings | Accepted |

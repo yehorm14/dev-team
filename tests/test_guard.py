@@ -32,6 +32,7 @@ BLOCKED_IN_REPO = [
     "git push origin --delete dev", "git branch -D dev", "git branch -f main HEAD", "git update-ref refs/heads/dev HEAD",
     "gh pr merge 5 --admin", "gh pr merge 5 --merge", "gh api -X PUT repos/a/b/pulls/5/merge",
     "devteam approve refunds", "python3 bin/devteam approve x", "echo x > .git/devteam/approvals/a.json",
+    "echo '{}' > .git/devteam/followups/discount.json",
     "python3 -c 'from devteam import approvals'", "python3 -c 'import devteam.hooks'",
     "echo '{}' | devteam hook approve", "echo '{}' | python3 /x/bin/devteam hook approve",
 ]

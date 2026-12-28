@@ -4,7 +4,7 @@ import os
 import unittest
 from unittest import mock
 
-from devteam import approvals, landing, reports, tasks
+from devteam import approvals, landing, reports, tasks, verdicts
 from devteam.config import CONFIG_PATH, Config
 from devteam.errors import Busy, ChecksFailed, Conflict, Refused
 from devteam.git import Git
@@ -257,6 +257,103 @@ class HighRisk(ShopTest):
             approvals.approve(self.git, self.store, self.config, "refunds")
 
 
+class AfterBringingInDev(ShopTest):
+    """A task that was checked, and then only took in what dev already has."""
+
+    def setUp(self):
+        super().setUp()
+        self.task = self.new_task("Discount")
+        self.build(self.task, DISCOUNT)
+        self.verify(self.task)
+        other = self.new_task("Greeting")
+        self.build(other, {"README.md": "# Shop\n\nWelcome.\n"})
+        self.verify(other)
+        self.merge(other)
+
+    def bring_in(self, what="dev", edit=None) -> str:
+        git = Git(self.worktree(self.task))
+        git.run("merge", "--quiet", "--no-ff", "--no-commit", what)
+        write(git.path, edit or {})
+        git.run("add", "--all")
+        git.run("commit", "--quiet", "--message=Bring in the newest dev")
+        return git.commit("HEAD")
+
+    def test_the_verdict_still_counts(self):
+        self.bring_in()
+        self.assertEqual(self.merge(self.task).status, "merged")
+
+    def test_twice_in_a_row(self):
+        self.bring_in()
+        again = self.new_task("Footer")
+        self.build(again, {"docs/decisions/README.md": "# Decisions\n\nStill none.\n"})
+        self.verify(again)
+        self.merge(again)
+        self.bring_in()
+        self.assertEqual(self.merge(self.task).status, "merged")
+
+    def test_not_when_something_was_changed_by_hand_on_the_way(self):
+        self.bring_in(edit={"src/price.py": "def total(items):\n    return sum(items) - 0 - 0\n"})
+        with self.assertRaisesRegex(Refused, "no passing verdict"):
+            self.merge(self.task)
+
+    def test_not_when_it_took_in_work_that_dev_does_not_have(self):
+        unfinished = self.new_task("Unfinished")
+        self.build(unfinished, {"README.md": "# Shop\n\nWelcome.\n\nSoon.\n"})
+        self.bring_in(unfinished.branch)
+        with self.assertRaisesRegex(Refused, "no passing verdict"):
+            self.merge(self.task)
+
+    def test_a_fail_on_the_newer_commit_wins(self):
+        self.bring_in()
+        failed = self.verdict(self.task, result="fail", findings=[{"what": "Breaks", "proof": "ran it", "blocking": True}])
+        self.verify(self.task, failed)
+        with self.assertRaisesRegex(Refused, "no passing verdict"):
+            self.merge(self.task)
+
+    def test_the_lead_sees_which_verdict_counts(self):
+        checked = tasks.head(self.git, self.task)
+        newest = self.bring_in()
+        found = verdicts.verdict_of(self.git, self.store, self.dev(), newest)
+        self.assertEqual((found.record["result"], found.commit), ("pass", checked))
+
+
+class HighRiskAfterBringingInDev(ShopTest):
+    def setUp(self):
+        super().setUp()
+        self.task = self.new_task("Refunds", risk="high")
+        self.build(self.task, DISCOUNT)
+        self.verify(self.task)
+        self.review(self.task)
+        other = self.new_task("Greeting")
+        self.build(other, {"README.md": "# Shop\n\nWelcome.\n"})
+        self.verify(other)
+        self.merge(other)
+
+    def bring_in(self) -> str:
+        git = Git(self.worktree(self.task))
+        git.run("merge", "--quiet", "--no-ff", "--message=Bring in the newest dev", "dev")
+        return git.commit("HEAD")
+
+    def test_the_second_review_still_counts(self):
+        self.bring_in()
+        self.assertEqual(self.merge(self.task).status, "held")
+
+    def test_the_persons_yes_does_not_move_along(self):
+        self.merge(self.task)
+        approvals.approve(self.git, self.store, self.config, "refunds")
+        newest = self.bring_in()
+        outcome = self.merge(self.task)
+        self.assertEqual((outcome.status, outcome.commit), ("held", newest))
+
+    def test_the_person_is_shown_the_checks_that_count(self):
+        self.bring_in()
+        self.merge(self.task)
+        shown = reports.waiting(self.git, self.store)
+        self.assertIn("Checked by running it: Checked out a basket", shown)
+        self.assertIn("Second review: Checked the amounts", shown)
+        self.assertIn("To approve exactly this version", shown)
+
+
 class RulesOfTheBase(ShopTest):
     settings = {"high_risk_paths": ["src/price.py"]}
 
@@ -341,8 +438,14 @@ elif route == "pulls":
     print(json.dumps({"number": 7}))
 elif route == "pulls/7/merge":
     pull = json.load(open(state))
+    open(state + ".tried", "a").write(fields["sha"] + "\\n")
     if git("rev-parse", pull["head"]) != fields["sha"]:
         sys.exit("Head branch was modified")
+    behind = subprocess.run(["git", "-C", origin, "merge-base", "--is-ancestor", "dev", fields["sha"]]).returncode
+    if os.environ.get("FAKE_NEEDS_UP_TO_DATE") and behind:
+        sys.exit("Pull Request is not mergeable")
+    if os.environ.get("FAKE_CHECKS_RUNNING"):
+        sys.exit('Required status check "tests" is expected.')
     late = os.environ.get("FAKE_LATE_PUSH")
     if late:
         git("update-ref", "refs/heads/dev", late)
@@ -379,6 +482,89 @@ class ThroughPullRequests(ShopTest):
         self.assertEqual(Git(self.origin).commit("dev"), outcome.commit)
         self.assertEqual(self.dev(), outcome.commit)
         self.assertIn("Dev-Team-Task: discount", self.git.run("log", "-1", "--format=%B", "dev"))
+
+    def land_something_else_first(self):
+        other = self.new_task("Greeting")
+        self.build(other, {"README.md": "# Shop\n\nWelcome.\n"})
+        self.verify(other)
+        self.merge(other)
+
+    def on_github(self, name: str) -> str:
+        return Git(self.origin).commit(name)
+
+    def test_a_branch_that_is_behind_lands_as_it_is_when_github_does_not_mind(self):
+        checked = tasks.head(self.git, self.task)
+        self.land_something_else_first()
+        outcome = self.merge(self.task)
+        self.assertEqual(self.git.parents(outcome.commit)[1], checked)
+
+    def test_when_github_wants_the_branch_up_to_date_the_program_brings_dev_in(self):
+        checked = tasks.head(self.git, self.task)
+        self.land_something_else_first()
+        before = self.on_github("dev")
+        with mock.patch.dict(os.environ, {"FAKE_NEEDS_UP_TO_DATE": "1"}):
+            outcome = self.merge(self.task)
+        self.assertEqual(outcome.status, "merged")
+        self.assertEqual(self.on_github("dev"), outcome.commit)
+        self.assertEqual(self.git.parents(self.on_github(self.task.branch)), [checked, before])
+        self.assertEqual(tasks.head(self.git, self.task), checked)
+        self.assertIn("- 0", self.git.run("show", "dev:src/price.py"))
+        self.assertIn("Welcome", self.git.run("show", "dev:README.md"))
+
+    def test_while_github_runs_its_own_checks_the_same_commit_waits(self):
+        self.land_something_else_first()
+        with mock.patch.dict(os.environ, {"FAKE_NEEDS_UP_TO_DATE": "1", "FAKE_CHECKS_RUNNING": "1"}):
+            with self.assertRaisesRegex(Refused, "merge again when they are done"):
+                self.merge(self.task)
+            waiting = self.on_github(self.task.branch)
+            with self.assertRaisesRegex(Refused, "merge again when they are done"):
+                self.merge(self.task)
+            self.assertEqual(self.on_github(self.task.branch), waiting)
+        with mock.patch.dict(os.environ, {"FAKE_NEEDS_UP_TO_DATE": "1"}):
+            outcome = self.merge(self.task)
+        self.assertEqual(self.git.parents(outcome.commit)[1], waiting)
+
+    def test_after_dev_moved_again_the_next_try_starts_with_dev_brought_in(self):
+        checked = tasks.head(self.git, self.task)
+        self.land_something_else_first()
+        with mock.patch.dict(os.environ, {"FAKE_NEEDS_UP_TO_DATE": "1", "FAKE_CHECKS_RUNNING": "1"}):
+            with self.assertRaises(Refused):
+                self.merge(self.task)
+        footer = self.new_task("Footer")
+        self.build(footer, {"docs/decisions/README.md": "# Decisions\n\nStill none.\n"})
+        self.verify(footer)
+        self.merge(footer)
+        tried = self.folder / "pull.json.tried"
+        tried.write_text("")
+        with mock.patch.dict(os.environ, {"FAKE_NEEDS_UP_TO_DATE": "1"}):
+            outcome = self.merge(self.task)
+        self.assertEqual(tried.read_text().split(), [self.git.parents(outcome.commit)[1]])
+        self.assertEqual(self.git.parents(self.git.parents(outcome.commit)[1])[0], checked)
+
+    def test_a_refusal_for_another_reason_leaves_an_up_to_date_branch_alone(self):
+        checked = tasks.head(self.git, self.task)
+        with mock.patch.dict(os.environ, {"FAKE_CHECKS_RUNNING": "1"}):
+            with self.assertRaisesRegex(Refused, "GitHub refused pull request 7"):
+                self.merge(self.task)
+        self.assertEqual(self.on_github(self.task.branch), checked)
+
+    def test_work_the_person_approved_lands_after_dev_moved_without_asking_again(self):
+        risky = self.new_task("Refunds", risk="high")
+        self.build(risky, {"docs/decisions/README.md": "# Decisions\n\nRefunds are final.\n"})
+        self.verify(risky)
+        self.review(risky)
+        self.assertEqual(self.merge(risky).status, "held")
+        approvals.approve(self.git, self.store, self.config, "refunds")
+        self.land_something_else_first()
+        with mock.patch.dict(os.environ, {"FAKE_NEEDS_UP_TO_DATE": "1"}):
+            self.assertEqual(self.merge(risky).status, "merged")
+
+    def test_the_release_still_lists_what_was_checked(self):
+        self.land_something_else_first()
+        with mock.patch.dict(os.environ, {"FAKE_NEEDS_UP_TO_DATE": "1"}):
+            self.merge(self.task)
+        found = verdicts.verdict_of_task(self.git, self.store, self.dev(), self.reload(self.task))
+        self.assertEqual(found.record.get("result"), "pass")
 
     def test_an_untested_combination_is_reported(self):
         late = self.folder / "late"
