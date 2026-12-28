@@ -2,6 +2,8 @@
 
 **The main purpose of this plugin is that you can trust the work agents do.**
 
+> Early version, first used on a real project on 27 December 2026. Expect rough edges, and please [report them](https://github.com/yehorm14/dev-team/issues).
+
 It turns Claude Code into a small team. One agent builds. A different one runs the result and tries to break it. A third merges it, but only through a program that tests exactly what will land. Work that could cost money, data or access waits for you, while the rest carries on.
 
 The agents can do this because the codebase tells them how it works: a map of what exists, diagrams of what happens at runtime, and a page that says how to see each feature work. A program compares those documents with the code, so they can't quietly go out of date.
@@ -137,7 +139,7 @@ The tests use real git repos and plant the failures in the table above.
 
 `evals/` compares Claude with and without the plugin on three traps: a page that is broken while its tests pass, a helper that exists already, and a file that claims you approved something. `claude plugin eval . --scaffold` runs them. It needs a signed-in Claude and uses your limits. We have not run them yet.
 
-Real use is still small: one Django project, since 27 December 2026.
+Real use is still small: one Django project so far.
 
 ## Where the ideas come from
 

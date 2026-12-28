@@ -1,7 +1,7 @@
 {
   "name": "dev-team",
   "owner": { "name": "yehorm14", "url": "https://github.com/yehorm14" },
-  "metadata": { "description": "The dev-team plugin on its own, for teammates." },
+  "metadata": { "description": "The dev-team plugin." },
   "plugins": [
     {
       "name": "dev-team",
