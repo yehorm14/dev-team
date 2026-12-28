@@ -82,6 +82,10 @@ class Commands(ShopTest):
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         self.assertIn("--against", (self.root / ".github/workflows/dev-team.yml").read_text())
 
+    def test_the_copy_for_ci_keeps_its_licence(self):
+        self.run_in(self.root, "ci")
+        self.assertIn("Permission is hereby granted", (self.root / ".github/devteam/LICENSE").read_text())
+
 
 class HookCalls(ShopTest):
     def hook(self, name, event, **environment):
