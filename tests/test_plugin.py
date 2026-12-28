@@ -87,7 +87,9 @@ class Prompts(unittest.TestCase):
         for path in (PLUGIN / "skills/help/SKILL.md", PLUGIN / "README.md"):
             text = path.read_text().replace("**", "")
             for fact in ("merges to `dev` without asking a person. Only high-risk work waits",
-                         "macOS or Linux, Claude Code, git, and Python 3.9 or newer"):
+                         "macOS or Linux, Claude Code, git, and Python 3.9 or newer",
+                         "A git repo with an app you can start and tests you can run",
+                         "Most tasks take at least three agents"):
                 with self.subTest(file=path.name, fact=fact):
                     self.assertIn(fact, text)
 
