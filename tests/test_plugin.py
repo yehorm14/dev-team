@@ -70,14 +70,18 @@ class Prompts(unittest.TestCase):
             with self.subTest(name=name):
                 self.assertIn(name, readme)
 
-    def test_claude_can_explain_the_plugin_without_asking_for_permission(self):
-        path = PLUGIN / "skills/help/SKILL.md"
-        head = frontmatter(path)
+    def test_claude_can_start_help_by_itself_without_asking(self):
+        head = frontmatter(PLUGIN / "skills/help/SKILL.md")
         self.assertNotIn("disable-model-invocation", head)
-        for command in ('cat "${CLAUDE_PLUGIN_ROOT}/README.md"', "devteam doctor"):
-            with self.subTest(command=command):
-                self.assertIn(f"`{command}`", path.read_text())
-                self.assertIn(f"Bash({command})", head.get("allowed-tools", ""))
+        self.assertNotIn("allowed-tools", head)
+
+    def test_help_and_the_readme_describe_the_commands_and_agents_the_same_way(self):
+        rows = re.findall(r"^\| .+ \|$", (PLUGIN / "README.md").read_text().split("## Use")[1], re.MULTILINE)
+        self.assertGreater(len(rows), 15)
+        text = (PLUGIN / "skills/help/SKILL.md").read_text()
+        for row in rows:
+            with self.subTest(row=row):
+                self.assertIn(row, text)
 
     def test_help_has_the_most_important_facts_even_if_the_readme_cannot_be_read(self):
         for path in (PLUGIN / "skills/help/SKILL.md", PLUGIN / "README.md"):
@@ -87,12 +91,11 @@ class Prompts(unittest.TestCase):
                 with self.subTest(file=path.name, fact=fact):
                     self.assertIn(fact, text)
 
-    def test_help_names_every_command_only_a_person_can_type(self):
-        text = (PLUGIN / "skills/help/SKILL.md").read_text()
-        for path in PLUGIN.glob("skills/*/SKILL.md"):
-            if frontmatter(path).get("disable-model-invocation") == "true":
-                with self.subTest(name=path.parent.name):
-                    self.assertIn(f"`/dev-team:{path.parent.name}`", text)
+    def test_help_names_every_command_only_a_person_can_start(self):
+        sentence = re.search(r"^Only a person can start (.+?)\.", (PLUGIN / "skills/help/SKILL.md").read_text(), re.MULTILINE)
+        typed = {path.parent.name for path in PLUGIN.glob("skills/*/SKILL.md")
+                 if frontmatter(path).get("disable-model-invocation") == "true"}
+        self.assertEqual(set(re.findall(r"`([\w-]+)`", sentence.group(1))), typed)
 
     def test_agents_that_judge_cannot_edit(self):
         for name in ("verifier", "reviewer", "integrator", "senior-advisor"):
