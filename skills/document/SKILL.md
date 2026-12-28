@@ -47,6 +47,6 @@ sequenceDiagram
 
 ## Write what is true
 
-Follow the real calls, or better, run the feature and watch. Never draw a step you have not seen. If the code is confusing to draw, that is a finding: put it on the task list.
+A page never says which agent or model wrote it. Follow the real calls, or better, run the feature and watch. Never draw a step you have not seen. If the code is confusing to draw, that is a finding: put it on the task list.
 
 Put knowledge where it is checked: a rule in a check, a choice in a decision record, a step in a diagram. Prose is the last place for it, and a code comment is not a place for it at all.

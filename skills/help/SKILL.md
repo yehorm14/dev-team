@@ -17,6 +17,7 @@ Answer from this page. Without a question, give a short tour of it. For more, re
 - It needs macOS or Linux, Claude Code, git, and Python 3.9 or newer. The `devteam` command comes with the plugin.
 - A git repo with an app you can start and tests you can run is needed too.
 - Most tasks take at least three agents, so it uses a lot of a person's Claude limits. Suggest one small task first, to see what it costs.
+- Commits and pull requests carry the person's name and no credit to Claude. `"credit_claude": true` in `.claude/dev-team.json` allows it.
 - The first step in every repo is `/dev-team:onboard`. A normal day is `start-lead`, then `sprint`, then `handoff`.
 - To update, open `/plugin`, then **Marketplaces**, dev-team, **Update marketplace**. To remove it: `/plugin uninstall dev-team@dev-team`.
 

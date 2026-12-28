@@ -11,6 +11,7 @@ sequenceDiagram
   participant Verdicts
   participant Integrator
   participant Merge
+  participant Credit
   participant Combined
   participant Checks
   participant Landing
@@ -24,6 +25,7 @@ sequenceDiagram
   Verdicts->>Records: a pass for this exact commit
   Lead->>Integrator: merge this task
   Integrator->>Merge: devteam merge
+  Merge->>Credit: no commit names Claude
   Merge->>Records: take the lock, find the verdict
   Merge->>Combined: the task on top of the newest dev
   Merge->>Checks: run everything on the combination
@@ -41,6 +43,7 @@ sequenceDiagram
   %% Verdicts = devteam/verdicts.py#record
   %% Integrator = agents/integrator.md
   %% Merge = devteam/merge.py#integrate
+  %% Credit = devteam/credit.py#problems
   %% Combined = devteam/combined.py#merge
   %% Checks = devteam/checks.py#run_all
   %% Landing = devteam/landing.py#land

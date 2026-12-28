@@ -11,6 +11,7 @@ from pathlib import Path
 from unittest import mock
 
 from devteam import autopilot, cli, config, hooks, tasks
+from devteam.git import Git
 from tests.support import SHOP, ShopTest, write
 from tests.test_autopilot import NOW, usage
 
@@ -45,6 +46,17 @@ class Commands(ShopTest):
         code, text = self.run_in(self.root, "merge", "discount")
         self.assertEqual(code, 0, text)
         self.assertIn("merged", text)
+
+    def test_the_builder_hears_about_credit_to_claude_before_the_verifier_starts(self):
+        task = self.new_task("Discount")
+        self.build(task, {"src/price.py": "def total(items):\n    return sum(items) - 0\n"})
+        folder = self.worktree(task)
+        self.assertIn("ok   credit", self.run_in(folder, "check")[1])
+        Git(folder).run("commit", "--quiet", "--amend", "--message=Discount\n\nCo-Authored-By: Claude <noreply@anthropic.com>")
+        code, text = self.run_in(folder, "check")
+        self.assertEqual(code, cli.PROBLEMS)
+        self.assertIn("this commit credits Claude", text)
+        self.assertEqual(self.run_in(folder, "check", "--against", "dev")[0], 0)
 
     def test_held_work_has_its_own_exit_code(self):
         task = self.new_task("Refunds", risk="high")

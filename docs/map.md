@@ -19,6 +19,7 @@
 | Diagrams | Reads Mermaid | `devteam/mermaid.py#diagrams_in` | `tests/test_docs.py` |
 | Code references | Finds `path#symbol`, and notices when it changed | `devteam/coderefs.py#problem_with` | `tests/test_docs.py` |
 | Comments | Finds new comments that the code should say by itself | `devteam/comments.py#problems` | `tests/test_comments.py` |
+| Credit | Finds commits and texts that name Claude as an author | `devteam/credit.py#problems` | `tests/test_credit.py` |
 | Rules | Checks made from past mistakes, each seen failing once | `devteam/rules.py#prove` | `tests/test_rules.py` |
 | Models | TLA+ models, their broken versions, and the code they describe | `devteam/models.py#run`, `devteam/tlc.py#check` | `tests/test_models.py` |
 | Autopilot | What a run may do now, given usage and progress | `devteam/autopilot.py#advice` | `tests/test_autopilot.py` |

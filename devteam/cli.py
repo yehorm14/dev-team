@@ -8,7 +8,7 @@ import time
 from pathlib import Path
 from typing import List, Optional
 
-from devteam import autopilot, checks, ci, config, docs, doctor, hooks, merge, models, release, reports, rules, tasks, verdicts
+from devteam import autopilot, checks, ci, config, credit, docs, doctor, hooks, merge, models, release, reports, rules, tasks, verdicts
 from devteam.errors import Refused
 from devteam.git import Git, find_root
 from devteam.integration import base_tip
@@ -85,7 +85,10 @@ def _check(options) -> int:
     if not repo.git.is_clean():
         raise Refused("Commit first. The checks look at what is committed, because that is what gets merged.")
     base = _base(repo, options.against)
-    results = checks.run_all(repo.root, config.load(repo.root), base)
+    settings = config.load(repo.root)
+    results = checks.run_all(repo.root, settings, base)
+    if not options.against:
+        results.insert(0, checks.Result("credit", credit.problems(repo.git, settings, base, "HEAD")))
     print(checks.report(results))
     for line in docs.to_reread(repo.root, repo.git.changed_files(base, "HEAD")):
         print(f"read again: {line}")

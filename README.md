@@ -99,6 +99,10 @@ Your own Claude session is the lead. It talks to you, splits the work and starts
 | Docs keeper | Updates the progress notes and fixes small document problems |
 | Mapper | Reads one area of the code and reports what is there |
 
+### Whose name is on the work
+
+Yours. Commits, pull requests and comments get no co-author line, no session link and no "Generated with" line, and a commit signed by Claude doesn't land. `CLAUDE.md` and `.claude/` stay in the repo, because Claude Code needs them. If your team or course asks you to name AI help, set `"credit_claude": true` in `.claude/dev-team.json`.
+
 ### High-risk work
 
 Payments, sign-in, permissions, personal data, database changes and deployment are high risk, and so are the paths you list in `.claude/dev-team.json`. That work is built and run like everything else, gets a second review, and is then set aside. At the end you see what would change, why it is risky, the proof, and what the reviewer could not check. You approve that exact version, or you don't.

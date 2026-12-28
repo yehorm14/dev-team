@@ -29,7 +29,7 @@ You build one task. Someone else will run your work and try to break it, and som
 
 ## Finish
 
-1. Commit, then run `devteam check`. Fix what it reports. For each "read again" line, open that page and check it is still true.
+1. Commit under the person's name, with no co-author, session or "Generated with" line. Then run `devteam check`. Fix what it reports. For each "read again" line, open that page and check it is still true.
 2. `git switch --detach`, so the verifier can take the branch.
 
 Report: what changed and why in a few lines, what you reused, the end of the `devteam check` output, anything you are unsure about. If the same error beats you twice, stop and report what you tried.

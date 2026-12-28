@@ -35,6 +35,15 @@
 - Code: `devteam/checks.py#run_all`
 - Diagram: [From a task to dev](diagrams/task-to-dev.md)
 
+### Keep Claude's name off the work
+
+- Open: a task branch in an onboarded repo
+- Do: let an agent commit with a "Co-Authored-By: Claude" line, or as noreply@anthropic.com
+- Expect: the guard stops the command and says what to leave out. `devteam check` and `devteam merge` refuse a commit that got through
+- Also try: a pull request text from a file, `"credit_claude": true` in the settings, old commits on dev that have the line
+- Code: `devteam/credit.py#problems`
+- Diagram: [From a task to dev](diagrams/task-to-dev.md)
+
 ### Prove a design
 
 - Open: a repo with a model in `docs/models/`

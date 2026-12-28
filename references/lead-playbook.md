@@ -46,7 +46,7 @@ Only the person can approve, by typing `/dev-team:approve <task>`. The approval 
 
 ## Releasing
 
-Reviewer on `release`, then integrator on `release`. Open a pull request from dev to main with the text it printed. The person merges it, unless they told you to. If they did: `gh pr merge <n> --merge --match-head-commit <the ready commit>`.
+Reviewer on `release`, then integrator on `release`. Open a pull request from dev to main with the text it printed, and add no line that credits Claude. The person merges it, unless they told you to. If they did: `gh pr merge <n> --merge --match-head-commit <the ready commit>`.
 
 ## When you report
 

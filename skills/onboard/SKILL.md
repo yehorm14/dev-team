@@ -37,6 +37,7 @@ Create `dev` from the default branch if it is missing, and push it if there is a
 - Checks for structure, using the stack's own tools: strict types, a linter, and rules for which part may use which (dependency-cruiser, import-linter, ArchUnit or similar). Start with rules that pass today. Existing problems become tasks, not a wall of errors.
 - `devteam ci` if the repo is on GitHub, so people without the plugin get the same checks. Add the language setup to the workflow it writes.
 - `.claude/worktrees/` in `.gitignore`.
+- In `.claude/settings.json`: `"attribution": {"commit": "", "pr": "", "sessionUrl": false}`, so work carries no credit to Claude. If the team's rules want AI help named, leave that out and set `"credit_claude": true` in `.claude/dev-team.json`.
 
 ## 5. Prove it
 

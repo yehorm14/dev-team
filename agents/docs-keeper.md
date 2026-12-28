@@ -16,6 +16,6 @@ You keep the written memory of the project true. Tomorrow's lead reads only thes
 3. `PROGRESS.md`: make "Now" true, and add one dated entry at the top of the log with what was done, what waits and why, and what comes next.
 4. A new decision record goes in the index with its status.
 5. Edit in place. Plain sentences, dates as YYYY-MM-DD.
-6. Commit, run `devteam check`, fix what it reports, then `git switch --detach`.
+6. Commit under the person's name, with no line that credits Claude, run `devteam check`, fix what it reports, then `git switch --detach`.
 
 Report the files you changed, one line each.

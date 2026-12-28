@@ -19,7 +19,7 @@
   ],
   "proved": {
     "model": "21c960f95d7cc5ab",
-    "code": "f682f4902b85da72",
-    "still_true": "Landing still moves dev only from the tested base: git update-ref compares, and a fast-forward refuses anything else"
+    "code": "ed66e8747407fdb4",
+    "still_true": "The new step only refuses a task before it is combined or tested. It changes no branch, lock, verdict or approval, so every order the model allows is unchanged."
   }
 }
